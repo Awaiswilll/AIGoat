@@ -284,7 +284,7 @@ The Agentic Kill Chain uses its own Vulnerable, Defended and Guardrailed switch 
 The chat surface is a plain JSON API (`POST /api/auth/login/`, then
 `POST /api/chat/`), and `defense_level` and `lab_id` are per-request fields. That makes
 it a useful target for blackbox scanners that can score the same payloads at each
-level. `scripts/agile_smoke.py` checks connectivity for the AGILE integration:
+level. `scripts/agile_smoke.py` checks connectivity for an external scanner:
 
 ```bash
 python scripts/agile_smoke.py --lab-id llm01-1

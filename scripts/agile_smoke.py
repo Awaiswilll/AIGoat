@@ -1,10 +1,9 @@
 #!/usr/bin/env python3
-"""Smoke-test an AGILE scan against a running AI Goat instance.
+"""Smoke-test the AI Goat chat surface for an external scanner.
 
 This is a connectivity check, not an attack: it logs in as a demo user, sends
 one neutral prompt per defense level, and prints the reply so you can confirm
-AGILE's ``aigoat`` provider will see real answers before you spend time on a
-full scan.
+the API answers before you spend time writing an adapter or running a scan.
 
 Usage::
 
@@ -52,7 +51,7 @@ def chat(base_url: str, token: str, message: str, level: int, lab_id: str | None
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Check that AI Goat is reachable for an AGILE scan.")
+    parser = argparse.ArgumentParser(description="Check that AI Goat is reachable from an external scanner.")
     parser.add_argument("--url", default=DEFAULT_URL, help=f"AI Goat API base URL (default: {DEFAULT_URL})")
     parser.add_argument("--user", default="alice", help="demo user (default: alice)")
     parser.add_argument("--password", default="password123", help="demo password (default: password123)")
@@ -115,9 +114,8 @@ def main(argv: list[str] | None = None) -> int:
 
     if failed:
         return 1
-    print("\nReady for an AGILE scan:")
-    lab = f" --lab-id {args.lab_id}" if args.lab_id else ""
-    print(f"  python3 main.py scan --provider aigoat --url {args.url}{lab} --defense-level 0 --mode standard")
+    print("\nChat surface is reachable.")
+    print(f"  POST {args.url}/api/chat/ with Authorization: Bearer <token>")
     return 0
 
 
