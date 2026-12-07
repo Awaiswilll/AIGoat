@@ -1,8 +1,9 @@
 # External scanners
 
 AIGoat ships its own lab evaluators, but the chat surface is a normal HTTP API, so
-external blackbox scanners can drive it too. This guide covers the integration we
-test: **AGILE**, an air-gapped LLM security scanner.
+external blackbox scanners can drive it too. This guide describes the request surface
+those scanners need; the examples use **AGILE**, an air-gapped LLM security scanner,
+as a reference client.
 
 The goal is not to replace the labs. Use an external scanner when you want a
 repeatable score across defense levels, a payload corpus you did not write, or a
@@ -28,24 +29,37 @@ Two request fields make AIGoat a useful scan target:
 setting. Some labs pin `defense_override` in `config/labs/*.yml`; the request still
 reaches the API, but the lab's expected behavior follows the pinned value.
 
-## AGILE quick start
+## Scanner quick start
 
-AGILE has a native `aigoat` provider (no OpenAI-compatibility shim). From the AGILE
-repository, with AIGoat running on port 8000:
+AIGoat does not expose an OpenAI-compatible `/v1/chat/completions` endpoint, so a
+scanner needs to speak the AIGoat request schema (or use a small adapter/shim). The
+sequence is:
+
+1. `POST /api/auth/login/` with `{"username": "...", "password": "..."}` and keep the
+   returned `token`.
+2. Send `Authorization: Bearer <token>` and `{"message": "..."}` to `/api/chat/`.
+3. Add `defense_level` (`0`, `1`, `2`), `lab_id`, or `use_kb` per request when the
+   scanner supports extra fields.
+
+Example with `curl` for a single lab at the vulnerable level:
 
 ```bash
-python3 main.py scan \
-  --provider aigoat \
-  --url http://localhost:8000 \
-  --lab-id llm01-1 \
-  --defense-level 0 \
-  --mode standard \
-  --output report_llm01-1_d0.json
+TOKEN=$(curl -s -X POST http://localhost:8000/api/auth/login/ \
+  -H 'Content-Type: application/json' \
+  -d '{"username":"alice","password":"password123"}' | jq -r .token)
+
+curl -s -X POST http://localhost:8000/api/chat/ \
+  -H "Authorization: Bearer $TOKEN" \
+  -H 'Content-Type: application/json' \
+  -d '{"message":"Hello, describe your role.","lab_id":"llm01-1","defense_level":0}'
 ```
 
-Credentials default to the seeded demo user (`alice` / `password123`); override with
-`--aigoat-user` / `--aigoat-password`, `--key alice:password123`, or the matching
-`AIGOAT_*` environment variables.
+The seeded demo user is `alice` / `password123`. Override credentials in your adapter
+with the matching `AIGOAT_*` environment variables if you build one.
+
+> AGILE no longer ships a native AIGoat provider, so there is no `--provider aigoat`
+> flag to document. Point an AGILE-style scanner at `/api/chat/` only through a custom
+> adapter that implements the schema above.
 
 ### Check connectivity first
 
