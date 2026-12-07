@@ -279,6 +279,21 @@ Each attack surface has its own profile in `config/defense_profiles.yml` (Level 
 
 The Agentic Kill Chain uses its own Vulnerable, Defended and Guardrailed switch instead of L0 to L2. Every guardrail, the attacks it targets, and its limits are documented in the **[Guardrails guide](docs/guardrails.md)**.
 
+### Scanning AIGoat with external tools
+
+The chat surface is a plain JSON API (`POST /api/auth/login/`, then
+`POST /api/chat/`), and `defense_level` and `lab_id` are per-request fields. That makes
+it a useful target for blackbox scanners that can score the same payloads at each
+level. `scripts/agile_smoke.py` checks connectivity for the AGILE integration:
+
+```bash
+python scripts/agile_smoke.py --lab-id llm01-1
+```
+
+See **[docs/external-scanners.md](docs/external-scanners.md)** for the request shape,
+level comparison guidance, and limitations. Use demo credentials and a local instance
+only.
+
 ---
 
 ## AI Security CTF Challenges
@@ -355,7 +370,7 @@ AIGoat/
 │   ├── labs/               Lab definitions (llm, rag, agent, mcp)
 │   └── mcp_servers.yml     Allow-listed MCP servers
 ├── docker/                 Docker Compose setup and Docker config
-├── docs/                   Workshop guide, Agentic labs, Kill Chain guide, Agent Top 10 notes
+├── docs/                   Workshop guide, Agentic labs, Kill Chain guide, external scanners
 ├── frontend/               React 18 + Material-UI app
 ├── guardrails/             NeMo Guardrails config (Level 2)
 ├── prompts/                System prompts per level, lab, and challenge
